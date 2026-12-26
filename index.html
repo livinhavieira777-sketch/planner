@@ -67,6 +67,7 @@ textarea,.hin{width:100%;border:0;font:inherit;font-family:var(--hand);color:var
 <button id="bc" type="button" aria-label="Cores da página" aria-expanded="false">🎨</button>
 <button id="bs" type="button" aria-label="Figurinhas" aria-expanded="false">⭐</button>
 <button id="bf" type="button" aria-label="Letras e tamanho" aria-expanded="false">Aa</button>
+<span id="sv" role="status" style="color:#fff;font-size:.75rem;align-self:center;min-width:3.2em"></span>
 </nav>
 <div id="pc" class="panel" hidden>
 <label>Destaque <input type="color" id="ca"></label>
@@ -106,7 +107,9 @@ const COL=['#e8368f','#f08a24','#4caf50','#4aa3df','#e6b800','#8e63c9','#d6336c'
 const EMO=['⭐','🌟','💖','💗','🌸','🌷','🌈','☀️','🌙','☁️','🍀','🦋','🐶','🐱','🐰','🐻','🍓','🍒','🍰','☕','📚','✏️','🎵','🎨','✈️','🏊','🧘','💪','🎂','🎉','✅','📌','🔥','✨','🙏','❤️'];
 let data={t:{},c:{},s:[]};
 try{Object.assign(data,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){$('msg').textContent='Não consegui salvar: o espaço do navegador pode estar cheio.'}},250)};
+let tm;const flush=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){return false}};
+const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(flush()){$('sv').textContent='Salvo ✓';setTimeout(()=>{$('sv').textContent=''},1500)}else{$('sv').textContent='⚠ Não salvou';$('msg').textContent='Não consegui salvar: o espaço do navegador pode estar cheio ou o modo anônimo está ligado.'}},250)};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 const pages=[{id:'capa',t:'Capa',a:'#e8368f'},{id:'metas',t:'Metas e objetivos',a:'#d63384'},{id:'anual',t:'Planejamento anual',a:'#d63384'},...M.map((m,i)=>({id:'m'+i,t:m,a:COL[i]}))];
 const ta=(k,r,l)=>`<textarea data-k="${k}" rows="${r}" aria-label="${l}">${''}</textarea>`;
 const goals=[['Saúde e bem-estar','#4aa3df'],['Carreira e estudos','#e8832a'],['Passeios, viagens e metas','#e2b100'],['Outros interesses','#d765b0']];
@@ -171,6 +174,7 @@ $('bkg').onclick=()=>{try{$('bk').value=btoa(unescape(encodeURIComponent(JSON.st
 $('bkr').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('bk').value.trim()))));if(!d.t||!d.c||!d.s)throw 0;data=d;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}catch(e){$('bkm').textContent='Código inválido. Cole o código inteiro.'}};
 let st=0;try{st=+localStorage.getItem(KEY+'-p')||0}catch(e){}
 show(Math.min(st,pages.length-1));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
